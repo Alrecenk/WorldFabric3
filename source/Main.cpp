@@ -428,8 +428,8 @@ void setupGameStates() {
 	//app->add(TraceApp::state_name, std::shared_ptr<TraceApp>(new TraceApp()));
 	//app->setState(TraceApp::state_name);
 
-	//app->add(CollisionTestApp::state_name, std::make_shared<CollisionTestApp>());
-	//app->setState(CollisionTestApp::state_name);
+	app->add(CollisionTestApp::state_name, std::make_shared<CollisionTestApp>());
+	app->setState(CollisionTestApp::state_name);
 
 	//app->add(ConstraintTestApp::state_name, std::shared_ptr<ConstraintTestApp>(new ConstraintTestApp()));
 	//app->setState(ConstraintTestApp::state_name);
@@ -437,8 +437,8 @@ void setupGameStates() {
 	//app->add(PyramidApp::state_name, std::shared_ptr<PyramidApp>(new PyramidApp()));
 	//app->setState(PyramidApp::state_name);
 
-	app->add(NetPhysicsApp::state_name, std::make_shared<NetPhysicsApp>());
-	app->setState(NetPhysicsApp::state_name);
+	//app->add(NetPhysicsApp::state_name, std::make_shared<NetPhysicsApp>());
+	//app->setState(NetPhysicsApp::state_name);
 
 	//app->add(FirstPersonApp::state_name, std::shared_ptr<FirstPersonApp>(new FirstPersonApp()));
 	//app->setState(FirstPersonApp::state_name);

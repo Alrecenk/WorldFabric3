@@ -57,6 +57,10 @@ void CollisionTestApp::enter(std::shared_ptr<MachineState> from) {
 	scene->createModelSet("room", box);
 	room_instance_id = scene->createInstance("room", glm::mat4(1.0f));
 
+	for(int k=0;k < 5;k++){
+		display_particles.push_back(particles->createParticle(0)) ;
+	}
+
 }
 
 //Called every frame while the state is active
@@ -126,17 +130,16 @@ void CollisionTestApp::run() {
 		}
 	}
 
-	for(auto& id : last_display_particles){
-		particles->destroyParticle(id);
-	}
-	last_display_particles = display_particles ;
-	display_particles.clear();
+	for(auto& id : display_particles){
+		particles->setPose(id, glm::mat4(0)) ;
+	};
 
 	for(int iteration = 0 ; iteration < 1; iteration++){ // iterate a bunch to measure performance
 	for(int k=1;k<instances.size();k++){
 		for(int j=0;j<k;j++){
-			auto result = Physics::detectCollision(&instances[k],0, &instances[j],0);
+			auto result = Physics::detectCollision(&instances[k],instances[k].shape[0].get(), &instances[j], instances[j].shape[0].get());
 			if(result.size() > 0){
+				//printf("collisions!\n");
 				/*
 				glm::vec3 O(0,0,0) ;
 				glm::vec3 A  = result[0].A.x ;
@@ -162,10 +165,10 @@ void CollisionTestApp::run() {
 
 
 
-				Physics::SupportPoint collision = Physics::getPenetration(result, &instances[k],0, &instances[j],0) ;
+				Physics::SupportPoint collision = Physics::getPenetration(result, &instances[k], instances[k].shape[0].get(), &instances[j], instances[j].shape[0].get()) ;
 
 				if(iteration == 0 ){ // only update visual on first iteration
-					int p_id = particles->createParticle(0);
+					int p_id = display_particles[0] ;
 					glm::mat4 particle_pose = glm::mat4(1.0f);
 					particle_pose = glm::translate(particle_pose, collision.a);
 					particle_pose = glm::scale(particle_pose, glm::vec3(particle_size, particle_size, particle_size));
@@ -173,7 +176,7 @@ void CollisionTestApp::run() {
 					particles->setColor(p_id, glm::vec4(0, 0, 0, 1));
 					display_particles.push_back(p_id);
 
-					p_id = particles->createParticle(0);
+					p_id = display_particles[1];
 					particle_pose = glm::mat4(1.0f);
 					particle_pose = glm::translate(particle_pose, collision.b);
 					particle_pose = glm::scale(particle_pose, glm::vec3(particle_size, particle_size, particle_size));
@@ -182,7 +185,7 @@ void CollisionTestApp::run() {
 					display_particles.push_back(p_id);
 
 				
-					p_id = particles->createParticle(0);
+					p_id = display_particles[2];
 					glm::mat4 look = glm::lookAt(collision.a, collision.b, glm::vec3(0, 1, 0));
 					float length = glm::distance(collision.a, collision.b) ;
 					particle_pose = glm::mat4(1.0f);
@@ -193,6 +196,7 @@ void CollisionTestApp::run() {
 					particles->setPose(p_id, particle_pose);
 					particles->setColor(p_id, glm::vec4(0, 0, 0, 1));
 					display_particles.push_back(p_id);
+					
 				}
 
 			}
