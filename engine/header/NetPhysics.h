@@ -340,10 +340,6 @@ public:
 	glm::vec3 result_angular_velocity ;
 }; 
 
-auto static getStructure(CellBody& o) {
-	return std::tie(o.result_velocity, o.result_angular_velocity);
-}
-
 //Runs physics pdates in a local region
 class Cell : public WorldObject {
 public:
