@@ -594,7 +594,7 @@ public:
 
 		~Label();
 
-		void setText(std::string text);
+		void setText(std::string text, int line_width = 9999);
 
 		// interpolate to the given position over an amount of time
 		void moveTo(float x, float y, bool centered, double time_to_move);

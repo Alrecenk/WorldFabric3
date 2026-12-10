@@ -416,7 +416,7 @@ PanelPlugin::Label::~Label() {
 	}
 }
 
-void PanelPlugin::Label::setText(std::string new_text) {
+void PanelPlugin::Label::setText(std::string new_text, int line_width) {
 	if (new_text.length() == 0) {
 		new_text = " "; // make a blank texture instead of no texture
 	}
@@ -424,7 +424,7 @@ void PanelPlugin::Label::setText(std::string new_text) {
 		text = new_text;
 		
 		PanelPlugin* panels = getTool<PanelPlugin>();
-		std::shared_ptr<WFImage> element_image = panels->createTextImage(text, font, text_color, 9999);
+		std::shared_ptr<WFImage> element_image = panels->createTextImage(text, font, text_color, line_width);
 		panels->setElementTexture(panel, element, element_image);
 		image_width = element_image->getWidth();
 		image_height = element_image->getHeight();

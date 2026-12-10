@@ -7,6 +7,7 @@
 #include "VulkanPlugin.h" 
 
 #include "glm/glm.hpp"
+#include "glm/gtx/common.hpp"
 #include "glm/gtc/quaternion.hpp"
 #include "glm/ext.hpp"
 
@@ -352,6 +353,18 @@ class GLTF : public OptimizationProblem, public TableInterface {
 
         // Returns the index of the closest vertex to the given point
         int getClosestVertex(const glm::vec3 &p);
+
+		// Finds the nearest point to P on the line segment AB
+		static glm::vec3 nearestPointOnSegment(const glm::vec3& P, const glm::vec3& A, const glm::vec3& B);
+
+		//returns the nearest point to X on the triangle (A,B,C)
+		static glm::vec3 nearestTrianglePoint(const glm::vec3& X, const glm::vec3& A, const glm::vec3& B, const glm::vec3& C);
+
+		//Returns the nearest point on aany triangle within this model
+		glm::vec3 getClosestPoint(const glm::vec3& p);
+
+		//Returns the base texture color of the closest point
+		glm::vec4 getClosestColor(const glm::vec3& p);
 
         // Returns transforms for the given animation 
         // Uses current values for transforms unaffected by animation (with weight=0), does not apply transforms to vertices
