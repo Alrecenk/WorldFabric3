@@ -386,7 +386,7 @@ inline void testDeterministicMap() {
 	for(int k=0; k < 1000; k+=2){
 		A.erase(k);
 	}
-	correct & A.size() == 500 ;
+	correct &= A.size() == 500 ;
 	for (const auto& [key, value] : A) {
 		correct &= key%2 == 1 ;
 	}

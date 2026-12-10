@@ -1,6 +1,7 @@
 #include "GLTF.h"
 #include "Variant.h"
 #include "OptimizationProblem.h"
+#include "glm/gtx/norm.inl"
 
 #include <math.h>
 #include <cstring>
@@ -1803,6 +1804,119 @@ int GLTF::getClosestVertex(const glm::vec3 &p){
     }
 
     return best ;
+}
+
+// Finds the nearest point to P on the line segment AB
+glm::vec3 GLTF::nearestPointOnSegment(const glm::vec3& P, const glm::vec3& A, const glm::vec3& B) {
+	glm::vec3 AB = B - A;
+	float t = glm::dot(P - A, AB) / glm::dot(AB, AB);
+	t = fmin(fmax(t, 0.0f), 1.0f);
+	return A + t * AB;
+}
+
+//returns the nearest point to X on the triangle (A,B,C)
+static float last_s, last_t ;
+glm::vec3 GLTF::nearestTrianglePoint(const glm::vec3& X, const glm::vec3& A, const glm::vec3& B, const glm::vec3& C){
+	glm::vec3 edge0 = B - A;
+	glm::vec3 edge1 = C - A;
+	glm::vec3 v0 = X - A;
+
+	// Calculate barycentric coordinates of the projection of X onto the plane
+	float a00 = glm::dot(edge0, edge0);
+	float a01 = glm::dot(edge0, edge1);
+	float a11 = glm::dot(edge1, edge1);
+	float b0 = glm::dot(v0, edge0);
+	float b1 = glm::dot(v0, edge1);
+	float det = a00 * a11 - a01 * a01;
+	float s = (a11 * b0 - a01 * b1) / det;
+	float t = (a00 * b1 - a01 * b0) / det;
+	last_s = s ;
+	last_t = t ;
+
+	// If inside triangle, we're done
+	if (s >= 0.0f && t >= 0.0f && (s + t) <= 1.0f) {
+		return A + s * edge0 + t * edge1;
+	}
+	//Otherwise find nearest point on edges
+	glm::vec3 p1 = nearestPointOnSegment(X, A, B);
+	glm::vec3 p2 = nearestPointOnSegment(X, B, C);
+	glm::vec3 p3 = nearestPointOnSegment(X, C, A);
+
+	float d1 = glm::distance2(X, p1);
+	float d2 = glm::distance2(X, p2);
+	float d3 = glm::distance2(X, p3);
+
+	if (d1 <= d2 && d1 <= d3){
+		return p1;
+	}else if (d2 <= d3){
+		return p2;
+	}else{
+		return p3;
+	}
+}
+
+//Returns the nearest point on aany triangle within this model
+glm::vec3 GLTF::getClosestPoint(const glm::vec3& p){
+	glm::vec3 best = vertices[0].transformed_position;
+	vec3 diff = p - vertices[0].transformed_position;
+	float best_dist = glm::dot(diff, diff);
+	for(auto& t : triangles){
+		glm::vec3 c = nearestTrianglePoint(p,vertices[t.A].transformed_position, vertices[t.B].transformed_position, vertices[t.C].transformed_position) ;
+		diff = p - c;
+		float dist = glm::dot(diff, diff);
+		if (dist < best_dist) {
+			best_dist = dist;
+			best = c ;
+		}
+	}
+
+	return best;
+}
+
+//Returns the base texture color of the closest point
+glm::vec4 GLTF::getClosestColor(const glm::vec3& p){
+	glm::vec4 best = glm::vec4(1,1,1,1);
+	vec3 diff ;
+	float best_dist = FLT_MAX ;
+	for (auto& t : triangles) {
+		glm::vec3 c = nearestTrianglePoint(p, vertices[t.A].transformed_position, vertices[t.B].transformed_position, vertices[t.C].transformed_position);
+		diff = p - c;
+		float dist = glm::dot(diff, diff);
+		if (dist < best_dist) {
+			best_dist = dist;
+			
+			if (materials[t.material].texture){
+				Image& img = images[materials[t.material].image] ;
+				glm::vec2 edge0 = vertices[t.B].tex_coord - vertices[t.A].tex_coord ;
+				glm::vec2 edge1 = vertices[t.C].tex_coord - vertices[t.A].tex_coord;
+				glm::vec2 uv = vertices[t.A].tex_coord + last_s * edge0 + last_t * edge1;
+				int px = (int)(uv.x * img.width + 0.5f) ;
+				int py = (int)(uv.y * img.height+ 0.5f);
+				px = std::min(std::max(px,0),img.width-1) ;
+				py = std::min(std::max(py, 0), img.height- 1);
+				byte* tex = img.data.getByteArray();
+				if(img.channels >= 3){
+					int r = tex[(px + py * img.width) * img.channels] ;
+					int g = tex[(px + py * img.width) * img.channels + 1];
+					int b = tex[(px + py * img.width) * img.channels + 2];
+					int a = 255 ;
+					if(img.channels == 4){
+						a = tex[(px + py * img.width) * img.channels + 3];
+					}
+					best = glm::vec4(r/255.0f, g / 255.0f, b / 255.0f, a / 255.0f) ;
+				}else{
+					int r = tex[(px + py * img.width) * img.channels];
+					best = glm::vec4(r / 255.0f, r / 255.0f, r / 255.0f, 1.0f);
+				}
+			}else{
+				best = glm::vec4(materials[t.material].color,1.0f) ;
+			}
+
+		}
+	}
+
+	return best;
+
 }
 
 // Computes node transform matrices from their components and nesting

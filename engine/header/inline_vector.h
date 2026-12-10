@@ -1,18 +1,24 @@
 #ifndef _INLINE_VECTOR_H_
 #define _INLINE_VECTOR_H_ 1
 
-template <typename Value, int capacity >
+#include <type_traits>
+
+template <typename Value, int capacity_template >
 class inline_vector {
 
-	static_assert(capacity <= 255,"inline vectors have a maximum size of 255");
+	static_assert(capacity_template <= 255,"inline vectors have a maximum size of 255");
 	static_assert(std::is_trivially_copyable_v<Value>, "Inline vector won't provide a benefit unless the type is trivially copyable.") ;
 public:
 	using value_type = typename Value;
 
-	Value data[capacity] ;
+	Value data[capacity_template]{} ;
 	unsigned char filled = 0 ;
 
 	Value& operator[](std::size_t index) {
+		return data[index];
+	}
+
+	Value at(std::size_t index) const {
 		return data[index];
 	}
 
@@ -44,14 +50,14 @@ public:
 	}
 
 	std::size_t capacity() const {
-		return capacity; 
+		return capacity_template; 
 	}
 
 	bool empty() const {
 		return filled == 0; 
 	}
 
-	//Can use raw pointers for iteratorsbecause data is contiguous
+	//Can use raw pointers for iterators because data is contiguous
 	Value* begin() {
 		return &data[0];
 	}

@@ -607,6 +607,12 @@ T interpolateObj(const T& A, const T& B, float t){
 	return out;
 }
 
+
+inline float randomFloat(int64_t& random_seed) {
+	random_seed = hashBytes(serialize(random_seed));
+	return ((random_seed & 0xffffff) ^ ((random_seed >> 24) & 0xffffff)) / (float)0xffffff;
+}
+
 // Outer base class makes it possible to put templayed subclasses int one list
 class BaseObjectView {
 public:
