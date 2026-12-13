@@ -143,6 +143,12 @@ public:
 	// Returns the state of all objects observed on the given world from the current time and local vantage point
 	std::vector<std::shared_ptr<const WorldObject>> observe(const std::string& local_world);
 
+	int observationSize();
+
+	int copySize() ;
+
+	int eventSize();
+
 	// Observe a specific object whose type you know
 	template<typename T>
 	std::shared_ptr<const T> observe(int64_t id){

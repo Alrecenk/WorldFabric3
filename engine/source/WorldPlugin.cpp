@@ -368,6 +368,34 @@ std::vector<std::shared_ptr<const WorldObject>> WorldPlugin::observe(const std::
 	}
 }
 
+int WorldPlugin::observationSize(){
+	int total = 0 ;
+	for (auto& [world_name, world] : worlds) {
+		total += observation_buffer[world_name].size();
+	}
+	return total ;
+}
+
+int WorldPlugin::copySize(){
+	int total = 0;
+	for (auto& [world_name, world] : worlds) {
+		Timeline::CopyPacket copy = world.timeline->copy(world.current_time - 0.5F);
+		std::vector<char> serial = serialize(copy);
+		total+=(int)serial.size();
+	}
+	return total ;
+}
+
+int WorldPlugin::eventSize() {
+	int total = 0;
+	for (auto& [world_name, world] : worlds) {
+		for(auto& [ time, event_list] : world.timeline->event_history.history){
+			total += (int)event_list.size();
+		}
+	}
+	return total ;
+}
+
 
 void WorldPlugin::view(){
 	lock.lock();
