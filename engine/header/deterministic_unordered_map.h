@@ -146,7 +146,7 @@ public:
 		if(table.empty()){
 			rehash(initial_size);
 		}else if (dirty_slots >= table.size() * rehash_fill_rate) {
-			rehash((int)(table.size() * rehash_size_multiplier));
+			rehash(std::max(initial_size, (int)(elements.size() / rehash_fill_rate * rehash_size_multiplier) + 1));
 		}
 
 		auto [write_slot, clean_slot] = findSlot(key, table, elements);
@@ -219,7 +219,7 @@ public:
 			rehash(initial_size);
 		}
 		else if (dirty_slots >= table.size() * rehash_fill_rate) {
-			rehash((int)(table.size() * rehash_size_multiplier));
+			rehash(std::max(initial_size, (int)(elements.size() / rehash_fill_rate * rehash_size_multiplier) + 1));
 		}
 
 		auto [write_slot, clean_slot] = findSlot(key, table, elements);
@@ -294,7 +294,7 @@ public:
 			rehash(initial_size);
 		}
 		else if (dirty_slots >= table.size() * rehash_fill_rate) {
-			rehash((int)(table.size() * rehash_size_multiplier));
+			rehash(std::max(initial_size,(int)(elements.size() / rehash_fill_rate * rehash_size_multiplier) + 1));
 		}
 		Key key(key_args);
 		auto [write_slot, clean_slot] = findSlot(key, table, elements);
