@@ -200,6 +200,8 @@ class GLTF : public OptimizationProblem, public TableInterface {
         int first_person_bone ;
         glm::vec3 first_person_offset;
         bool boneless = false; // if set to true bones will be ignored in shader (improves performance for unrigged models)
+		bool is_VRMA = false; //If a VRMA file then animation translations are relative and need to be retargeted before use
+		float VRMA_translation_scale = 0.01f ; // Scale of VRMA translation offsets to be applied when retargetting
 
 		//VR extension for Spring bones
 		std::vector<SphereCollider> colliders ;

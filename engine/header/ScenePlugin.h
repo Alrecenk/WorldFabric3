@@ -209,6 +209,13 @@ public:
 
 	};
 
+	class Animation{
+	public:
+		std::shared_ptr<GLTF> gltf;
+		int index = -1 ; // index in the animations on the gltf
+		std::unordered_map<int,std::unordered_map<int,int>> model_bone_map ; // maps the bones on this animation GLTF to the bones for a given model_set index
+	};
+
 	class AnimationInstance {
 	public:
 		std::string animation_name = "";
@@ -232,6 +239,8 @@ public:
 		bool scale_override = false;
 		glm::quat orientation;
 		bool orientation_override = false;
+		glm::vec3 translation;
+		bool translation_override = false;
 	};
 
 	class Capsule {
@@ -405,6 +414,13 @@ public:
 
 	// Overrides the scale of a specific bone on a specific instance
 	void overrideBoneScale(const int instance_id, int bone, glm::vec3 scale);
+
+	void disableOverrideBoneScale(const int instance_id, int bone);
+
+	// Overrides the scale of a specific bone on a specific instance
+	void overrideBoneTranslation(const int instance_id, int bone, glm::vec3 translation);
+
+	void disableOverrideBoneTranslation(const int instance_id, int bone);
 
 	//gets the world pose of an instance
 	glm::mat4 getPose(const int instance_id);
@@ -627,7 +643,7 @@ private:
 	std::unordered_map<std::string, int> name_to_model_set ;
 	std::unordered_map <int, GLTFModelSet> model_sets; // Loaded GLTF files (one GLTF file may generate a bunch of triangle models)
 	int next_model_id = 1 ;
-	std::unordered_map <std::string, std::pair<std::shared_ptr<GLTF>, int>> animations; // maps a name of animation to the GLTF and index (animations can be in different files than the models they are applied to)
+	std::unordered_map <std::string, Animation> animations; // maps a name of animation to the GLTF and index (animations can be in different files than the models they are applied to)
 	std::unordered_map <int, Instance> instances; // Current instances of models in the scene
 	int max_id = 0; // maximum id used fo an instance so far
 

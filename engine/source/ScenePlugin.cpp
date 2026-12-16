@@ -91,8 +91,8 @@ void ScenePlugin::setInstanceModel(const int instance_id, const std::string& mod
 // Adds an animation and makes it referencable by name
 void ScenePlugin::addAnimation(std::string animation_name, std::shared_ptr<GLTF> model, int index) {
 	lock.lock();
-	animations[animation_name].first = model;
-	animations[animation_name].second = index;
+	animations[animation_name].gltf = model;
+	animations[animation_name].index = index;
 	lock.unlock();
 }
 
@@ -120,11 +120,7 @@ void ScenePlugin::matchAnimationToModel(const std::string& animation_name, const
 
 // Adds an animation to the given instance and returns the index of that animation on the instance
 int ScenePlugin::animateInstance(int instance_id, const std::string& animation_name, bool looping) {
-	//instances[instance_id].lock.lock();
-	int index = instances[instance_id].next_animation_id++;
-	instances[instance_id].animations[index] = AnimationInstance(animation_name, looping);
-	//instances[instance_id].lock.unlock();
-	return index;
+	return animateInstance(instance_id,animation_name,looping, 0,1);
 }
 
 // Adds an animation to the given instance and returns the index of that animation on the instance
@@ -134,6 +130,39 @@ int ScenePlugin::animateInstance(int instance_id, const std::string& animation_n
 	instances[instance_id].animations[index] = AnimationInstance(animation_name, looping);
 	instances[instance_id].animations[index].time = start_time;
 	instances[instance_id].animations[index].speed = speed;
+
+	//If this animaton does match the node number, tyhen build a mapping the first time it is applied
+	std::shared_ptr<GLTF>& model = model_sets[instances[instance_id].models[0]].gltf_model;
+	if (model->nodes.size() != animations[animation_name].gltf->nodes.size() &&
+		animations[animation_name].model_bone_map.find(instances[instance_id].models[0]) == animations[animation_name].model_bone_map.end()) {
+		auto& bone_map = animations[animation_name].model_bone_map[instances[instance_id].models[0]];
+		int anim_index = 0;
+		int model_index = 0;
+		for (GLTF::Node& anim_node : animations[animation_name].gltf->nodes) {
+			model_index = 0;
+			bool found = false;
+			//For VRMA human animations the animation bones match the human bone names
+			if (model->human_bone.find(anim_node.name) != model->human_bone.end()) {
+				bone_map[anim_index] = model->human_bone[anim_node.name];
+				found = true;
+			}
+			else { // failing that try looking for identically named bones by brute force
+				for (GLTF::Node& model_node : model->nodes) {
+					if (anim_node.name == model_node.name) {
+						bone_map[anim_index] = model_index;
+						found = true;
+					}
+					model_index++;
+				}
+			}
+			if (!found) {
+				printf("Cannot map animation bone data for %s when applying %s to a model.\n", anim_node.name.c_str(), animation_name.c_str());
+			}
+			anim_index++;
+		}
+
+	}
+
 	//instances[instance_id].lock.unlock();
 	return index;
 }
@@ -178,12 +207,12 @@ void ScenePlugin::clearAnimation(int instance_id, int animation_instance_id, glm
 	//instances[instance_id].lock.unlock();
 }
 
-//Sets the world pose of an instance
+
 std::vector<GLTF::Node> ScenePlugin::getAnimationPose(const std::string& animation_name, float time) {
-	return animations[animation_name].first->getPose(animations[animation_name].second, time);
+	return animations[animation_name].gltf->getPose(animations[animation_name].index, time);
 }
 
-
+//Sets the world pose of an instance
 void ScenePlugin::setPose(const int instance_id, const glm::mat4& pose) {
 	if (hasInstance(instance_id)) {
 		//instances[instance_id].lock.lock();
@@ -231,6 +260,19 @@ void ScenePlugin::overrideBoneScale(const int instance_id, int bone, glm::vec3 s
 	instances[instance_id].bone_override[bone].scale_override = true;
 }
 
+void ScenePlugin::disableOverrideBoneScale(const int instance_id, int bone){
+	instances[instance_id].bone_override[bone].scale_override = false;
+}
+
+// Overrides the scale of a specific bone on a specific instance
+void ScenePlugin::overrideBoneTranslation(const int instance_id, int bone, glm::vec3 translation){
+	instances[instance_id].bone_override[bone].translation = translation;
+	instances[instance_id].bone_override[bone].translation_override = true;
+}
+
+void ScenePlugin::disableOverrideBoneTranslation(const int instance_id, int bone){
+	instances[instance_id].bone_override[bone].translation_override = false;
+}
 
 
 //gets the world pose of an instance
@@ -264,7 +306,7 @@ std::shared_ptr<GLTF> ScenePlugin::getModelController(int instance_id, int model
 }
 
 std::shared_ptr<GLTF> ScenePlugin::getAnimationController(const std::string& animation_name) {
-	return animations[animation_name].first;
+	return animations[animation_name].gltf;
 }
 
 // Called on every plug-in before any plug-ins are run
@@ -384,7 +426,7 @@ void ScenePlugin::run() {
 				for (auto& [p, anim_instance] : instance.animations) {
 					if (anim_instance.weight > 0) {
 						auto& anim = animations[anim_instance.animation_name];
-						auto& animation = anim.first->animations[anim.second];
+						auto& animation = anim.gltf->animations[anim.index];
 
 						float dt = millisBetween(instance.last_animation_update_time, current_time) / 1000.0f;
 						anim_instance.time += anim_instance.speed * dt;
@@ -398,7 +440,27 @@ void ScenePlugin::run() {
 							}
 						}
 						auto pose = getAnimationPose(anim_instance.animation_name, anim_instance.time);
-						poses.push_back(std::pair<std::vector<GLTF::Node>, float>(pose, anim_instance.weight));
+						if(pose.size() != poses[0].first.size()){ // if animation has different bone indices
+							//create a blendable pose aligned with the primary model
+							std::vector<GLTF::Node> mapped_pose ; 
+							mapped_pose.reserve(poses[0].first.size());
+							for(int k = 0; k < poses[0].first.size();k++){
+								GLTF::Node n ;
+								n.animation_weight = 0.0f ;
+								mapped_pose.push_back(n) ;
+							}
+							//use the bone map to place the animation data onto the right bone indices in the model
+							for(auto& [anim_bone, model_bone] : animations[anim_instance.animation_name].model_bone_map[instance.models[0]]){
+								mapped_pose[model_bone] = pose[anim_bone] ;
+								if(anim.gltf->is_VRMA){
+									mapped_pose[model_bone].translation = poses[0].first[model_bone].base_translation + anim.gltf->VRMA_translation_scale * mapped_pose[model_bone].translation ;
+								}
+							}
+
+							poses.push_back(std::pair<std::vector<GLTF::Node>, float>(mapped_pose, anim_instance.weight));
+						}else{//animation and model have same bone count
+							poses.push_back(std::pair<std::vector<GLTF::Node>, float>(pose, anim_instance.weight));
+						}
 					}
 				}
 
@@ -438,7 +500,9 @@ void ScenePlugin::run() {
 					if (bone_override.orientation_override) {
 						gltf_model->nodes[bone_id].rotation = bone_override.orientation;
 					}
-
+					if (bone_override.translation_override) {
+						gltf_model->nodes[bone_id].translation = bone_override.translation;
+					}
 				}
 
 				gltf_model->computeNodeMatrices();
