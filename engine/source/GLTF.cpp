@@ -774,7 +774,7 @@ void GLTF::setModel(const byte* data, int data_length){
                         addMaterial(k, json, bin);
                     }
                 }else{ // literally no materials
-                    printf("No materials present? Defaulting to white.\n");
+                    //printf("No materials present? Defaulting to white.\n");
                     Material m ; // make a default white
                     materials[0] = m;
                 }
@@ -1260,10 +1260,10 @@ void GLTF::addMesh(std::vector<Vertex>& vertices, std::vector<Triangle>& triangl
 	if(json["meshes"][mesh_id]["extras"]["targetNames"].defined()){
 		int num_morphs = json["meshes"][mesh_id]["extras"]["targetNames"].getArrayLength() ;
 		if(num_morphs != 0 && morph_names.size() == 0){
-			printf("Found GLTF morph targets:\n");
+			//printf("Found GLTF morph targets:\n");
 			for (int i = 0; i < num_morphs; i++) {
 				morph_names.push_back(json["meshes"][mesh_id]["extras"]["targetNames"][i].getString());
-				printf("%s,", morph_names[i].c_str()) ;
+				//printf("%s,", morph_names[i].c_str()) ;
 			}
 			printf("\n");
 		}
@@ -1410,7 +1410,7 @@ void GLTF::addAnimation(Variant& animation_json, Variant& json, const Variant& b
 
 
 void GLTF::loadVRMExtensions(Variant& json){
-
+	is_VRMA = json["extensions"]["VRMC_vrm_animation"].defined() ;
 
 	//Extension for VRM 0.0 
 	if (json["extensions"]["VRM"]["humanoid"]["humanBones"].defined()) {
@@ -1437,7 +1437,7 @@ void GLTF::loadVRMExtensions(Variant& json){
 		//printf("Found VRM 1.0 human bones:\n");
 		for (auto& [name, bone] : human_bones) {
 			human_bone[name] = bone["node"].getInt();
-			printf("%s : %d \n", name.c_str(), human_bone[name] );
+			//printf("%s : %d \n", name.c_str(), human_bone[name] );
 		}
 		first_person_bone = human_bone["head"];
 		Variant offset = json["extensions"]["VRMC_vrm"]["firstPerson"]["lookAt"]["offsetFromHeadBone"];
@@ -2115,8 +2115,7 @@ std::vector<GLTF::Node> GLTF::getPose(Animation& animation, float time) {
         if (channel.path == SCALE) {
             result[channel.node].scale = channel.samples[start].second * (1 - t) + channel.samples[end].second * t;
             result[channel.node].animation_weight = 1.0f;
-        }
-        else if (channel.path == TRANSLATION) {
+        }else if (channel.path == TRANSLATION) {
             result[channel.node].translation = channel.samples[start].second * (1 - t) + channel.samples[end].second * t;
             result[channel.node].animation_weight = 1.0f;
         }else if (channel.path == ROTATION) {
@@ -2276,6 +2275,7 @@ std::vector<GLTF::Node> GLTF::blendPoseWeighted(const std::vector<std::pair<std:
             result[k].scale = (result[k].scale * (1.0f - rt)) + (poses[p].first[k].scale * rt);
             result[k].translation = (result[k].translation * (1.0f - rt)) + (poses[p].first[k].translation * rt);
             result[k].animation_weight = a + b;
+
         }
     }
 
