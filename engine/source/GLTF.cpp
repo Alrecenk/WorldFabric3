@@ -2121,7 +2121,7 @@ std::vector<GLTF::Node> GLTF::getPose(Animation& animation, float time) {
         }else if (channel.path == ROTATION) {
             auto start_quat = glm::quat(channel.samples[start].second[3], channel.samples[start].second[0], channel.samples[start].second[1], channel.samples[start].second[2]);
             auto end_quat = glm::quat(channel.samples[end].second[3], channel.samples[end].second[0], channel.samples[end].second[1], channel.samples[end].second[2]);
-            if (t > 1 || t < 0) {
+            if (isnan(t) || t > 1 || t < 0) {
                 printf("invalid t: %f\n", t);
             }
             result[channel.node].rotation = GLTF::slerp(start_quat, end_quat, t);

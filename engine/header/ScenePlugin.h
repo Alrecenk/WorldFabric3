@@ -457,6 +457,8 @@ public:
 
 	std::shared_ptr<GLTF> getAnimationController(const std::string& animation_name);
 
+	int getAnimationControllerIndex(const std::string& animation_name);
+
 	//Fetch an approximate bounding shape of the given model (useful for cursor triggers and physics objects)
 	std::shared_ptr<ConvexShape> getBoundingShape(const std::string& model_name);
 
@@ -504,7 +506,7 @@ public:
 
 	//Load any spring bone data from the skeleton of the given instance
 	// and enable it on that instance
-	void enableVRMSpringBones(int instance_id, float gravity_strength =10.0f , float collider_scale = 0.98f, float min_spring_collision_radius = 0.03f);
+	void enableVRMSpringBones(int instance_id, float gravity_strength =10.0f , float spring_strength=1.0f, float collider_scale = 0.98f, float min_spring_collision_radius = 0.03f);
 
 	// Remove any active spring bones on the given instance
 	void clearSpringBones(int instance_id) ;

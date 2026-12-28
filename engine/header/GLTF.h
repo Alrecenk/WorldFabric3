@@ -458,7 +458,6 @@ class GLTF : public OptimizationProblem, public TableInterface {
 		//Such a model should appear correctly when a reflection transform is applied.
 		std::shared_ptr<GLTF> createMirrorImage();
 
-
     private:
         // Performs the duplicate work for the various get vertex buffer functions
         Variant getFloatBuffer(std::vector<glm::vec3>& ptr, int material);
