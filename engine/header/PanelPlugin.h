@@ -237,7 +237,7 @@ public:
 			model->setInstances({ instance });
 		}
 
-		std::any getInstance(){
+		std::any getInstance() override{
 			return std::any(this->instance) ;
 		}
 
@@ -410,7 +410,7 @@ public:
 			model->setInstances({ inst });
 		}
 
-		void setPushConstants(const std::any panel_push_constants){
+		void setPushConstants(const std::any panel_push_constants) override{
 			push_constants = any_cast<const PanelPushConstants>(panel_push_constants);
 			model->setPushConstants(push_constants);
 		}
@@ -420,16 +420,16 @@ public:
 			model->setInstances({ instance });
 		}
 
-		void setInstance(const std::any panel_instance) {
+		void setInstance(const std::any panel_instance) override {
 			instance = any_cast<const PanelInstance>(panel_instance);
 			model->setInstances({instance}) ;
 		}
 
-		std::any getInstance() {
+		std::any getInstance() override{
 			return std::any(this->instance);
 		}
 
-		void addKeyFrame(double time, const std::any  element_instance) {
+		void addKeyFrame(double time, const std::any  element_instance) override{
 			PanelInstance frame = any_cast<const PanelInstance>(element_instance);
 			key_frames[time] = frame;
 		}
@@ -438,7 +438,7 @@ public:
 			key_frames.clear();
 		}
 
-		void animate(double time) {
+		void animate(double time) override {
 			//animate all the elements on the panel
 			for (auto& [id, element] : elements) {
 				element->animate(time);

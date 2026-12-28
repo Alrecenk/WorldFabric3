@@ -131,7 +131,7 @@ int ScenePlugin::animateInstance(int instance_id, const std::string& animation_n
 	instances[instance_id].animations[index].time = start_time;
 	instances[instance_id].animations[index].speed = speed;
 
-	//If this animaton does match the node number, tyhen build a mapping the first time it is applied
+	//If this animaton does not match the node number, tyhen build a mapping the first time it is applied
 	std::shared_ptr<GLTF>& model = model_sets[instances[instance_id].models[0]].gltf_model;
 	if (model->nodes.size() != animations[animation_name].gltf->nodes.size() &&
 		animations[animation_name].model_bone_map.find(instances[instance_id].models[0]) == animations[animation_name].model_bone_map.end()) {
@@ -307,6 +307,10 @@ std::shared_ptr<GLTF> ScenePlugin::getModelController(int instance_id, int model
 
 std::shared_ptr<GLTF> ScenePlugin::getAnimationController(const std::string& animation_name) {
 	return animations[animation_name].gltf;
+}
+
+int ScenePlugin::getAnimationControllerIndex(const std::string& animation_name) {
+	return animations[animation_name].index ;
 }
 
 // Called on every plug-in before any plug-ins are run
@@ -785,7 +789,7 @@ void ScenePlugin::setMorphWeights(std::string model_name, std::vector<float> wei
 
 //Load any spring bone data from the skeleton of the given instance
 	// and enable it on that instance
-void ScenePlugin::enableVRMSpringBones(int instance_id, float gravity_strength, float collider_scale, float min_spring_collision_radius){
+void ScenePlugin::enableVRMSpringBones(int instance_id, float gravity_strength, float spring_strength, float collider_scale, float min_spring_collision_radius){
 	if (!hasInstance(instance_id)) {
 		printf("Attempting to enable spring bones on an instance that doesn't exist!\n");
 		return;
@@ -809,11 +813,11 @@ void ScenePlugin::enableVRMSpringBones(int instance_id, float gravity_strength, 
 			//stiffness parameter doesn't directly map to our exponential decay spring system
 			// But empirically these numbers are reasonable
 			if(chain.joints[k].stiffness >= 0.7f){
-				spring.half_return_time = 0.3f ;
+				spring.half_return_time = 0.3f/spring_strength ;
 			}else if(chain.joints[k].stiffness >= 0.4f){
-				spring.half_return_time = 0.8f;
+				spring.half_return_time = 0.8f/spring_strength;
 			}else{
-				spring.half_return_time = 1.0f;
+				spring.half_return_time = 1.0f/spring_strength;
 			}
 
 			spring.acceleration = glm::vec3(0, -gravity_strength, 0);
