@@ -9,7 +9,7 @@ class inline_vector {
 	static_assert(capacity_template <= 255,"inline vectors have a maximum size of 255");
 	static_assert(std::is_trivially_copyable_v<Value>, "Inline vector won't provide a benefit unless the type is trivially copyable.") ;
 public:
-	using value_type = typename Value;
+	using value_type = Value;
 
 	Value data[capacity_template]{} ;
 	unsigned char filled = 0 ;

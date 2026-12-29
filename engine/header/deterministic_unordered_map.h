@@ -77,8 +77,8 @@ private:
 	}
 
 public:
-	using key_type = typename Key;
-	using mapped_type = typename Value;
+	using key_type = Key;
+	using mapped_type = Value;
 	struct Iterator {
 		deterministic_unordered_map* map;
 		int index = 0;
