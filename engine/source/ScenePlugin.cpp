@@ -234,6 +234,13 @@ void ScenePlugin::setPose(const int  instance_id, const glm::mat4& pose, const s
 	//instances[instance_id].lock.unlock();
 }
 
+//Sets the world pose and base bone poses of an instance
+void ScenePlugin::setPose(const int instance_id, const glm::mat4& pose, const std::vector<GLTF::Node>& node_data){
+	instances[instance_id].pose = pose;
+	instances[instance_id].base_bone_pose = node_data;
+
+}
+
 // Returns the bone data of the given instance on the last frame
 std::vector<glm::mat4> ScenePlugin::getBoneData(const int instance_id) {
 	if (hasInstance(instance_id)) {
@@ -426,7 +433,12 @@ void ScenePlugin::run() {
 			if (instance.animations.size() > 0) { // if animating
 				//gltf_model->setToOriginalPose();
 				std::vector<std::pair<std::vector<GLTF::Node>, float>> poses;
-				poses.push_back(std::pair<std::vector<GLTF::Node>, float>(gltf_model->original_pose, 0.0f)); // add original base pose as root pose of weight 0 for consistency across frames
+				// add base pose as root pose of weight 0 for consistency across frames
+				if(instance.base_bone_pose.size() == gltf_model->original_pose.size()){ // use base pose if set
+					poses.push_back(std::pair<std::vector<GLTF::Node>, float>(instance.base_bone_pose, 0.0f));
+				}else{
+					poses.push_back(std::pair<std::vector<GLTF::Node>, float>(gltf_model->original_pose, 0.0f)); 
+				}
 				for (auto& [p, anim_instance] : instance.animations) {
 					if (anim_instance.weight > 0) {
 						auto& anim = animations[anim_instance.animation_name];
@@ -485,7 +497,11 @@ void ScenePlugin::run() {
 			}
 			else {// not animating
 				if (instance.IK_enabled && IK_ENABLED) { // has IK but is not playing any animations
-					GLTF::setBasePose(instance.last_pose, gltf_model->original_pose); // use original pose for regularization if no defined base
+					if (instance.base_bone_pose.size() == gltf_model->original_pose.size()) {
+						GLTF::setBasePose(instance.last_pose, instance.base_bone_pose);
+					}else{
+						GLTF::setBasePose(instance.last_pose, gltf_model->original_pose); // use original pose for regularization if no defined base
+					}
 					gltf_model->setPose(instance.last_pose);
 					gltf_model->pins = instance.pins;
 					gltf_model->applyPins(); // Run IK
@@ -493,6 +509,14 @@ void ScenePlugin::run() {
 					instance.bone_data = gltf_model->getBoneVector();
 				}				
 				instance.last_animation_update_time = current_time; // need to update this in case we start an animation next frame
+			}
+
+			if (!(instance.IK_enabled && IK_ENABLED) && instance.animations.size() == 0){// if nothing else has set the base pose yet
+				if(instance.base_bone_pose.size() == gltf_model->original_pose.size()) {
+					gltf_model->setPose(instance.base_bone_pose);
+				}else {
+					gltf_model->setPose(instance.last_pose);
+				}
 			}
 
 			if (instance.bone_override.size() > 0) {

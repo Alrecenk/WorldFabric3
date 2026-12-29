@@ -274,6 +274,7 @@ public:
 		int transform_group = 0; // this instance also gets a group transform applied to it after its own pose
 		//glm::mat4 inv_pose;
 		std::shared_ptr<GLTF> skeleton;
+		std::vector<GLTF::Node> base_bone_pose ; // Pose externally set to be the base of any other modifers
 		std::vector<glm::mat4> bone_data; // The pose of the models bones if set (may be empty)
 		std::unordered_map<int, int> models; // maps an internal model reference id to the scene plugin's global model set list
 		std::vector<GLTFModelSet*> cached_model_sets ; // cache model sets so we don't have to find them when rendering
@@ -402,7 +403,11 @@ public:
 	void setPose(const int instance_id, const glm::mat4& pose);
 
 	//Sets the world pose and bone poses of an instance
+	//Note: bone_data may be erased if any features that set bones are enabled (consider using the node version if you need both)
 	void setPose(const int instance_id, const glm::mat4& pose, const std::vector<glm::mat4>& bone_data);
+
+	//Sets the world pose and base bone poses of an instance
+	void setPose(const int instance_id, const glm::mat4& pose, const std::vector<GLTF::Node>& node_data);
 
 	// Returns the bone data of the given instance on the last frame
 	std::vector<glm::mat4> getBoneData(const int instance_id);
