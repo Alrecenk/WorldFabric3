@@ -498,6 +498,9 @@ void ScenePlugin::run() {
 			else {// not animating
 				if (instance.IK_enabled && IK_ENABLED) { // has IK but is not playing any animations
 					if (instance.base_bone_pose.size() == gltf_model->original_pose.size()) {
+						if(instance.animations.size() == 0){ // if last pose not updated yet this frame
+							instance.last_pose = instance.base_bone_pose ; // pull in the manually set data
+						}
 						GLTF::setBasePose(instance.last_pose, instance.base_bone_pose);
 					}else{
 						GLTF::setBasePose(instance.last_pose, gltf_model->original_pose); // use original pose for regularization if no defined base
