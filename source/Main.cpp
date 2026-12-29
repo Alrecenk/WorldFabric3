@@ -26,6 +26,7 @@
 #include "PyramidApp.h"
 #include "NetPhysicsApp.h"
 #include "FirstPersonApp.h"
+#include "CharacterApp.h"
 
 #include "Timeline.h"
 #include "VulkanPlugin.h"
@@ -428,8 +429,8 @@ void setupGameStates() {
 	//app->add(TraceApp::state_name, std::shared_ptr<TraceApp>(new TraceApp()));
 	//app->setState(TraceApp::state_name);
 
-	app->add(CollisionTestApp::state_name, std::make_shared<CollisionTestApp>());
-	app->setState(CollisionTestApp::state_name);
+	//app->add(CollisionTestApp::state_name, std::make_shared<CollisionTestApp>());
+	//app->setState(CollisionTestApp::state_name);
 
 	//app->add(ConstraintTestApp::state_name, std::shared_ptr<ConstraintTestApp>(new ConstraintTestApp()));
 	//app->setState(ConstraintTestApp::state_name);
@@ -442,6 +443,9 @@ void setupGameStates() {
 
 	//app->add(FirstPersonApp::state_name, std::shared_ptr<FirstPersonApp>(new FirstPersonApp()));
 	//app->setState(FirstPersonApp::state_name);
+
+	app->add(CharacterApp::state_name, std::make_shared<CharacterApp>());
+	app->setState(CharacterApp::state_name);
 }
 
 int debugMain(int argc, char* argv[]) {

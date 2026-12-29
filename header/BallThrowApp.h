@@ -164,13 +164,14 @@ public:
 					float t = (float)((time - wind_time) / (release_time - wind_time));
 					glm::vec3 ball_pos = WIND_OFFSET * (1 - t) + RELEASE_OFFSET * t;
 					return glm::vec3(pose * glm::vec4(ball_pos, 1.0f));
+				}else{
+					return glm::vec3(0, 0, 0);
 				}
 			}else if(state == HOLD || state == CATCH){
 				return glm::vec3(pose * HELD_OFFSET) ;
 			}else{
 				return glm::vec3(0,0,0) ;
 			}
-		
 		}
 
 
